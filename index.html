@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Angelic Witch — Birthday Museum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11100e;
+    --text:#e7e0d6;
+    --muted:#b7a894;
+    --accent:#c7a76b;
+    --accent-deep:#9a7b38;
+    --wood1:#6e4e2f;
+    --wood2:#8b633c;
+    --wood3:#9e7448;
+    --rope:#d3c19f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; 
+    background: var(--bg);
+    color:var(--text);
+    font-family:"Crimson Text", serif;
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(to bottom, rgba(17,16,14,.9), rgba(17,16,14,.6) 60%, transparent);
+    backdrop-filter: blur(2px);
+    padding:1rem 1.25rem 0.5rem;
+    border-bottom:1px solid rgba(199,167,107,.2);
+  }
+  .brand{
+    display:flex; align-items:center; gap:.75rem;
+    letter-spacing:.12em; text-transform:uppercase;
+    font-family:"Cinzel", serif; font-weight:800; font-size:clamp(18px,2.2vw,26px);
+  }
+  .seal{
+    width:34px; height:34px; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #d8caa8, #c3a56b 70%, #876325);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.35);
+    border:1px solid rgba(0,0,0,.35);
+  }
+  .floating-window {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 800px;
+    max-height: 85vh;
+    overflow: hidden;
+    border-radius: 18px;
+    background: rgba(17, 16, 14, 0.92);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    padding: 2rem;
+    z-index: 100;
+    display:none;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .title{
+    font-family:"Cinzel", serif; font-weight:800;
+    font-size:clamp(28px,4.6vw,38px);
+    text-align:center;
+  }
+  .subtitle, .text-step{
+    color:var(--muted);
+    font-size:clamp(16px,2.4vw,20px);
+    max-width:70ch; 
+    margin:0 auto;
+    text-align:center;
+  }
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    font-family:"Cinzel", serif; letter-spacing:.12em; text-transform:uppercase;
+    padding:.9rem 1.4rem; border-radius:999px; font-weight:700;
+    color:#1b1308; background: linear-gradient(180deg, #f2d9a2, #c39a57 75%, #9b763e);
+    box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease;
+  }
+  .btn:hover{ transform:translateY(-1px);}
+  .btn[disabled]{ opacity:.5; cursor:not-allowed;}
+  .nav-buttons{
+    display:flex;
+    justify-content:center;
+    gap:1rem;
+    margin-top:1.5rem;
+  }
+  .exhibit {
+    position: relative;
+    margin: 0 auto;
+    max-width: 900px;
+    padding: 10px;
+    border-radius: 18px;
+    background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.75)),#0f0d0b;
+    box-shadow: 0 12px 45px rgba(0,0,0,.6);
+    overflow: hidden;
+  }
+  .doors{
+    position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; z-index:10;
+    transform-origin:center;
+    transition: transform 6s cubic-bezier(.22,.72,.13,.99);
+  }
+  .door{
+    background: repeating-linear-gradient(90deg, var(--wood1), var(--wood1) 16px, var(--wood2) 16px, var(--wood2) 32px, var(--wood3) 32px, var(--wood3) 48px);
+    box-shadow: inset 0 0 40px rgba(0,0,0,.45);
+  }
+  .door.right{ border-left:1px solid rgba(0,0,0,.2)}
+  .door.left{ border-right:1px solid rgba(0,0,0,.2)}
+  .painting-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .painting {
+    max-width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+  }
+  /* Magic air container inside exhibit */
+  .magic-air {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50%;
+    animation: sparkleFloat 3s ease-in-out forwards;
+  }
+  @keyframes sparkleFloat {
+    0% { transform: translateY(0) scale(1); opacity: 0.7; }
+    50% { transform: translateY(-20px) scale(1.4); opacity: 1; }
+    100% { transform: translateY(-40px) scale(0.8); opacity: 0; }
+  }
+  .mist {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06), transparent 70%);
+    filter: blur(20px);
+    opacity: 0;
+    animation: mistFloat 3s ease-out forwards;
+    animation-play-state: paused;
+  }
+  @keyframes mistFloat {
+    0% { opacity: 0; transform: scale(1.1) translateY(10px); }
+    50% { opacity: 0.4; transform: scale(1) translateY(-5px); }
+    100% { opacity: 0; transform: scale(1) translateY(-15px); }
+  }
+  .gas-effect {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.05), transparent 70%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+    animation: gasReveal 3s ease forwards;
+    animation-play-state: paused;
+    z-index: 4;
+  }
+  @keyframes gasReveal {
+    0% { opacity: 0; filter: blur(12px); transform: scale(1.1); }
+    30% { opacity: 0.4; filter: blur(20px); transform: scale(1); }
+    100% { opacity: 0; filter: blur(0); }
+  }
+  .exhibit.open .doors{ transform: translateX(-55%) scaleX(0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="seal"></span>
+    <span>Private Birthday Museum</span>
+  </div>
+</header>
+
+<!-- Floating Window -->
+<div class="floating-window" id="floatingWindow">
+  <h1 class="title">“Angelic Witch” — A Private Unveiling</h1>
+  <p class="subtitle text-step">On a single night each year, the museum opens to reveal a singular work...</p>
+  <p class="text-step" style="display:none;">This year’s piece, <em>Angelic Witch</em>, celebrates a deliciously weird blend of sacred aura and playful magic.</p>
+  <p class="text-step" style="display:none;">You are about to step into a candle-lit room... a harmony of opposites that somehow tastes sweet.</p>
+  <div class="nav-buttons">
+    <button id="nextBtn" class="btn">Next</button>
+    <button id="discoverBtn" class="btn" style="display:none;">Discover</button>
+  </div>
+</div>
+
+<!-- Exhibit -->
+<section class="hall" aria-hidden="true" style="margin-top:120vh;">
+  <figure class="exhibit" id="exhibit">
+    <div class="doors">
+      <div class="door left"></div>
+      <div class="door right"></div>
+    </div>
+    <div class="painting-wrap">
+      <img class="painting" src="assets/angelic-witch-framed.png" alt="Angelic Witch — Zinna Bettaieb" />
+      <!-- Magic Air inside exhibit -->
+      <div class="magic-air" id="magicAir">
+        <div class="mist"></div>
+      </div>
+      <div class="gas-effect"></div>
+    </div>
+  </figure>
+</section>
+
+<footer style="color:var(--muted); text-align:center; padding:2rem;">
+  <div><strong>ANGELIC WITCH</strong> — Zinna Bettaieb</div>
+  <div>© <span id="year"></span> Private Showing • One night only: August 15</div>
+</footer>
+
+<script>
+(function(){
+  const floatingWindow = document.getElementById('floatingWindow');
+  const nextBtn = document.getElementById('nextBtn');
+  const discoverBtn = document.getElementById('discoverBtn');
+  const steps = document.querySelectorAll('.text-step');
+  const exhibit = document.getElementById('exhibit');
+  const gasEffect = document.querySelector('.gas-effect');
+  const yearSpan = document.getElementById('year');
+  const magicAir = document.getElementById('magicAir');
+  const mist = magicAir.querySelector('.mist');
+  let currentStep = 0;
+  yearSpan.textContent = new Date().getFullYear();
+
+  function spawnSparkles(count) {
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.classList.add('sparkle');
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = '100%';
+      s.style.animationDelay = (Math.random() * 1.5) + 's';
+      magicAir.appendChild(s);
+      setTimeout(() => s.remove(), 3000);
+    }
+  }
+
+  // Show floating window after small delay
+  setTimeout(() => {
+    floatingWindow.style.display = 'flex';
+  }, 600);
+
+  nextBtn.addEventListener('click', () => {
+    steps[currentStep].style.display = 'none';
+    currentStep++;
+    if (currentStep < steps.length) {
+      steps[currentStep].style.display = 'block';
+    }
+    if (currentStep === steps.length - 1) {
+      nextBtn.style.display = 'none';
+      discoverBtn.style.display = 'inline-block';
+    }
+  });
+
+  discoverBtn.addEventListener('click', () => {
+    floatingWindow.style.display = 'none';
+    document.querySelector('.hall').setAttribute('aria-hidden','false');
+    exhibit.classList.add('open');
+
+    // Trigger magic air at the moment doors open
+    spawnSparkles(15);
+    mist.style.animationPlayState = 'running';
+
+    // Trigger gas effect
+    gasEffect.style.animationPlayState = 'running';
+    if(navigator.vibrate) { try{ navigator.vibrate(20); }catch(e){} }
+
+    setTimeout(() => {
+      exhibit.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 250);
+  });
+})();
+</script>
+</body>
+</html>

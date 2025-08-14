@@ -21,7 +21,7 @@
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
-    margin:0; 
+    margin:0;
     background: var(--bg);
     color:var(--text);
     font-family:"Crimson Text", serif;
@@ -58,21 +58,28 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     padding: 2rem;
     z-index: 100;
-    display:none;
+    display:flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
+    text-align: center;
+  }
+  .timer{
+    font-family:"Cinzel", serif;
+    font-size:2rem;
+    font-weight:800;
+    margin-bottom:1rem;
+    color:var(--accent);
   }
   .title{
     font-family:"Cinzel", serif; font-weight:800;
     font-size:clamp(28px,4.6vw,38px);
-    text-align:center;
+    margin-bottom:1rem;
   }
   .subtitle, .text-step{
     color:var(--muted);
     font-size:clamp(16px,2.4vw,20px);
-    max-width:70ch; 
+    max-width:70ch;
     margin:0 auto;
-    text-align:center;
   }
   .btn{
     appearance:none; border:none; cursor:pointer;
@@ -122,56 +129,13 @@
     max-height: 90vh;
     object-fit: contain;
   }
-  /* Magic air container inside exhibit */
-  .magic-air {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .sparkle {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    background: rgba(255,255,255,0.8);
-    border-radius: 50%;
-    animation: sparkleFloat 3s ease-in-out forwards;
-  }
-  @keyframes sparkleFloat {
-    0% { transform: translateY(0) scale(1); opacity: 0.7; }
-    50% { transform: translateY(-20px) scale(1.4); opacity: 1; }
-    100% { transform: translateY(-40px) scale(0.8); opacity: 0; }
-  }
-  .mist {
-    position: absolute;
-    inset: -20%;
-    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06), transparent 70%);
-    filter: blur(20px);
-    opacity: 0;
-    animation: mistFloat 3s ease-out forwards;
-    animation-play-state: paused;
-  }
-  @keyframes mistFloat {
-    0% { opacity: 0; transform: scale(1.1) translateY(10px); }
-    50% { opacity: 0.4; transform: scale(1) translateY(-5px); }
-    100% { opacity: 0; transform: scale(1) translateY(-15px); }
-  }
-  .gas-effect {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle, rgba(255,255,255,0.05), transparent 70%);
-    mix-blend-mode: screen;
-    opacity: 0;
-    pointer-events: none;
-    animation: gasReveal 3s ease forwards;
-    animation-play-state: paused;
-    z-index: 4;
-  }
-  @keyframes gasReveal {
-    0% { opacity: 0; filter: blur(12px); transform: scale(1.1); }
-    30% { opacity: 0.4; filter: blur(20px); transform: scale(1); }
-    100% { opacity: 0; filter: blur(0); }
-  }
+  .magic-air { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .sparkle { position: absolute; width: 4px; height: 4px; background: rgba(255,255,255,0.8); border-radius: 50%; animation: sparkleFloat 3s ease-in-out forwards; }
+  @keyframes sparkleFloat { 0% { transform: translateY(0) scale(1); opacity: 0.7; } 50% { transform: translateY(-20px) scale(1.4); opacity: 1; } 100% { transform: translateY(-40px) scale(0.8); opacity: 0; } }
+  .mist { position: absolute; inset: -20%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06), transparent 70%); filter: blur(20px); opacity: 0; animation: mistFloat 3s ease-out forwards; animation-play-state: paused; }
+  @keyframes mistFloat { 0% { opacity: 0; transform: scale(1.1) translateY(10px); } 50% { opacity: 0.4; transform: scale(1) translateY(-5px); } 100% { opacity: 0; transform: scale(1) translateY(-15px); } }
+  .gas-effect { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,0.05), transparent 70%); mix-blend-mode: screen; opacity: 0; pointer-events: none; animation: gasReveal 3s ease forwards; animation-play-state: paused; z-index: 4; }
+  @keyframes gasReveal { 0% { opacity: 0; filter: blur(12px); transform: scale(1.1); } 30% { opacity: 0.4; filter: blur(20px); transform: scale(1); } 100% { opacity: 0; filter: blur(0); } }
   .exhibit.open .doors{ transform: translateX(-55%) scaleX(0); }
 </style>
 </head>
@@ -185,12 +149,13 @@
 
 <!-- Floating Window -->
 <div class="floating-window" id="floatingWindow">
+  <div class="timer" id="timer">Loading...</div>
   <h1 class="title">“Angelic Witch” — A Private Unveiling</h1>
   <p class="subtitle text-step">On a single night each year, the museum opens to reveal a singular work...</p>
   <p class="text-step" style="display:none;">This year’s piece, <em>Angelic Witch</em>, celebrates a deliciously weird blend of sacred aura and playful magic.</p>
   <p class="text-step" style="display:none;">You are about to step into a candle-lit room... a harmony of opposites that somehow tastes sweet.</p>
   <div class="nav-buttons">
-    <button id="nextBtn" class="btn">Next</button>
+    <button id="nextBtn" class="btn" style="display:none;">Next</button>
     <button id="discoverBtn" class="btn" style="display:none;">Discover</button>
   </div>
 </div>
@@ -204,7 +169,6 @@
     </div>
     <div class="painting-wrap">
       <img class="painting" src="assets/angelic-witch-framed.png" alt="Angelic Witch — Zinna Bettaieb" />
-      <!-- Magic Air inside exhibit -->
       <div class="magic-air" id="magicAir">
         <div class="mist"></div>
       </div>
@@ -229,6 +193,7 @@
   const yearSpan = document.getElementById('year');
   const magicAir = document.getElementById('magicAir');
   const mist = magicAir.querySelector('.mist');
+  const timerEl = document.getElementById('timer');
   let currentStep = 0;
   yearSpan.textContent = new Date().getFullYear();
 
@@ -244,10 +209,26 @@
     }
   }
 
-  // Show floating window after small delay
-  setTimeout(() => {
-    floatingWindow.style.display = 'flex';
-  }, 600);
+  // Countdown Timer
+  const targetDate = new Date("August 15, 2025 00:00:00").getTime();
+
+  const timerInterval = setInterval(() => {
+    const now = new Date().getTime();
+    const diff = targetDate - now;
+
+    if(diff <= 0){
+      clearInterval(timerInterval);
+      timerEl.style.display = 'none';
+      nextBtn.style.display = 'inline-block'; // show buttons now
+      floatingWindow.style.display = 'flex';
+      return;
+    }
+
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    timerEl.textContent = `Access in ${hours}h ${minutes}m ${seconds}s`;
+  }, 1000);
 
   nextBtn.addEventListener('click', () => {
     steps[currentStep].style.display = 'none';
@@ -265,15 +246,10 @@
     floatingWindow.style.display = 'none';
     document.querySelector('.hall').setAttribute('aria-hidden','false');
     exhibit.classList.add('open');
-
-    // Trigger magic air at the moment doors open
     spawnSparkles(15);
     mist.style.animationPlayState = 'running';
-
-    // Trigger gas effect
     gasEffect.style.animationPlayState = 'running';
     if(navigator.vibrate) { try{ navigator.vibrate(20); }catch(e){} }
-
     setTimeout(() => {
       exhibit.scrollIntoView({behavior:'smooth', block:'center'});
     }, 250);
